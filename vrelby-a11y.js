@@ -38,6 +38,7 @@
   /* ------------------------------------------------------------------- state */
   var prefs = { lang: "en", size: 1 };
   var origText = new WeakMap();   // text node  -> original English
+  var shownFr  = new WeakMap();   // text node  -> the French we put there
   var origAttr = new WeakMap();   // element    -> { attr: original English }
   var observer = null, barEl = null, liveEl = null;
 
@@ -123,7 +124,8 @@
   var SKIP = { SCRIPT:1, STYLE:1, NOSCRIPT:1, TEXTAREA:1, CODE:1, PRE:1, SVG:1 };
   var ATTRS = ["placeholder", "aria-label", "title", "alt", "aria-placeholder"];
 
-  function walkText(root, fn) {
+  /* readAll: read-aloud must include the person's own words, which translation skips. */
+  function walkText(root, fn, readAll) {
     if (!root) return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
@@ -131,7 +133,7 @@
         var p = n.parentNode;
         while (p && p.nodeType === 1) {
           if (SKIP[p.tagName]) return NodeFilter.FILTER_REJECT;
-          if (p.hasAttribute && p.hasAttribute("data-no-i18n")) return NodeFilter.FILTER_REJECT;
+          if (p.hasAttribute && p.hasAttribute("data-no-i18n") && !readAll) return NodeFilter.FILTER_REJECT;
           if (p.id === "vrelby-a11y-bar") return NodeFilter.FILTER_REJECT;   // bar manages itself
           p = p.parentNode;
         }
@@ -152,12 +154,18 @@
     }
   }
 
+  /* Remembers what it wrote, so our own French is never mistaken for new English.
+     Without that, switching back to English left the page stuck in French. */
+  function frenchNode(n) {
+    var cur = n.nodeValue;
+    if (shownFr.has(n) && shownFr.get(n) === cur) return;
+    origText.set(n, cur);
+    var fr = lookup(cur);
+    if (fr) { var v = keepPad(cur, fr); shownFr.set(n, v); if (v !== cur) n.nodeValue = v; }
+    else shownFr.delete(n);
+  }
   function toFrench(root) {
-    walkText(root, function (n) {
-      if (!origText.has(n)) origText.set(n, n.nodeValue);
-      var fr = lookup(origText.get(n));
-      if (fr) n.nodeValue = keepPad(origText.get(n), fr);
-    });
+    walkText(root, frenchNode);
     walkEls(root, function (el) {
       for (var i = 0; i < ATTRS.length; i++) {
         var a = ATTRS[i];
@@ -170,7 +178,10 @@
     });
   }
   function toEnglish(root) {
-    walkText(root, function (n) { if (origText.has(n)) n.nodeValue = origText.get(n); });
+    walkText(root, function (n) {
+      if (shownFr.has(n) && shownFr.get(n) === n.nodeValue) n.nodeValue = origText.get(n);
+      shownFr.delete(n);
+    });
     walkEls(root, function (el) {
       var store = origAttr.get(el);
       if (!store) return;
@@ -178,6 +189,10 @@
     });
   }
 
+  function skipNode(n) {
+    var p = n.parentElement;
+    return !p || !!SKIP[p.tagName] || !!p.closest("[data-no-i18n], #vrelby-a11y-bar");
+  }
   /* Apps render as you use them, so keep translating whatever appears. */
   function startObserver() {
     if (observer) return;
@@ -190,20 +205,14 @@
           if (m.type === "childList") {
             for (var j = 0; j < m.addedNodes.length; j++) {
               var n = m.addedNodes[j];
+              if (!n.isConnected) continue;
               if (n.nodeType === 1) toFrench(n);
-              else if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim()) {
-                if (!origText.has(n)) origText.set(n, n.nodeValue);
-                var fr = lookup(origText.get(n));
-                if (fr) n.nodeValue = keepPad(origText.get(n), fr);
-              }
+              else if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim() && !skipNode(n)) frenchNode(n);
             }
           } else if (m.type === "characterData" && m.target.nodeValue) {
             var t = m.target;
             if (t.parentNode && t.parentNode.closest && t.parentNode.closest("#vrelby-a11y-bar")) continue;
-            var cur = t.nodeValue;
-            if (origText.get(t) !== cur) origText.set(t, cur);   // app rewrote it in English
-            var f2 = lookup(cur);
-            if (f2) t.nodeValue = keepPad(cur, f2);
+            if (!skipNode(t)) frenchNode(t);
           }
         }
       } finally { connect(); }
@@ -220,9 +229,13 @@
   function pickVoice() {
     var vs = window.speechSynthesis.getVoices() || [];
     var want = prefs.lang === "fr" ? ["fr-CA", "fr_CA", "fr-FR", "fr"] : ["en-CA", "en_CA", "en-US", "en-GB", "en"];
-    for (var w = 0; w < want.length; w++) {
-      for (var i = 0; i < vs.length; i++) {
-        if ((vs[i].lang || "").toLowerCase().indexOf(want[w].toLowerCase()) === 0) return vs[i];
+    // Voices on the device first: an online voice would send the person's own words away.
+    for (var pass = 0; pass < 2; pass++) {
+      for (var w = 0; w < want.length; w++) {
+        for (var i = 0; i < vs.length; i++) {
+          if (pass === 0 && !vs[i].localService) continue;
+          if ((vs[i].lang || "").toLowerCase().replace("_", "-").indexOf(want[w].toLowerCase().replace("_", "-")) === 0) return vs[i];
+        }
       }
     }
     return null;
@@ -240,7 +253,7 @@
       if (!r.width && !r.height) return;
       var t = n.nodeValue.replace(/\s+/g, " ").trim();
       if (t) out.push(t);
-    });
+    }, true);
     return out.join(". ").replace(/\.\s*\.+/g, ".").slice(0, 20000);
   }
   function chunk(text) {
