@@ -2,6 +2,12 @@
  *  Load BEFORE vrelby-a11y.js.  NOTE FOR REVIEW: needs a native read before launch.
  */
 window.VRELBY_I18N = { lang: "fr-CA", fr: {
+  "Privacy Policy": "Politique de confidentialité",
+  "Terms of Use": "Conditions d'utilisation",
+  "Safety, privacy & terms": "Sécurité, confidentialité et conditions",
+  "Questions:": "Questions :",
+  "By continuing you agree to the Terms of Use and Privacy Policy. Your data stays on this device.": "En continuant, vous acceptez les conditions d'utilisation et la politique de confidentialité. Vos données restent sur cet appareil.",
+  "Saved on this device. Reports aren't sent to Vrelby yet.": "Enregistré sur cet appareil. Les signalements ne sont pas encore envoyés à Vrelby.",
   "Vrelby Adventures": "Vrelby Adventures",
   "Adventures": "Adventures",
   "Loading Vrelby Adventures": "Chargement de Vrelby Adventures",
