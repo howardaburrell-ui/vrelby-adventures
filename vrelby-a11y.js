@@ -70,7 +70,7 @@
       var bits = host.split(".");
       if (bits.length >= 2) dom = "; domain=." + bits.slice(-2).join(".");
       document.cookie = COOKIE + "=" + encodeURIComponent(json) +
-                        "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? dom : "");
+                        "; path=/; max-age=31536000; samesite=lax" + (location.protocol === "https:" ? dom + "; secure" : "");
     } catch (e2) { /* file:// and sandboxed frames: skip */ }
   }
 
@@ -430,6 +430,12 @@
     for (var i = 0; i < as.length; i++) {
       var a = as[i], href = a.getAttribute("href");
       if (!href || /^(#|javascript:|mailto:|tel:)/i.test(href)) continue;
+      // Privacy and Terms have a separate French page: point to the one that matches the language.
+      var legal = href.match(/^(.*?\/?)(privacy|terms)(-fr)?\.html([?#].*)?$/);
+      if (legal && (legal[1] === "" || legal[1] === "/" || /^https?:\/\/[^\/]*vrelby\.[a-z]+\/$/i.test(legal[1]))) {
+        href = legal[1] + legal[2] + (prefs.lang === "fr" ? "-fr" : "") + ".html" + (legal[4] || "");
+        a.setAttribute("href", href);
+      }
       var u;
       try { u = new URL(a.href, location.href); } catch (e) { continue; }
       if (!SUITE.test(u.hostname)) continue;
