@@ -4,6 +4,7 @@
 
 - `places.js`: the places, the plans and the dates. This is the file to keep up to date.
 - `app.js`: the app. `index.html`: the page and its styles. `lang.js` and `vrelby-a11y.js`: the language and text-size bar.
+- `middleware.js`: the tester lock, shared by every Vrelby app. Keep it identical to the copies in Vrelby-LTD. Delete it at launch.
 - No build step, keys, accounts, tracking or server. Choices stay on the visitor's device.
 - Links can open a section directly: `#off`, `#march`, `#summer`, `#weekend`.
 
