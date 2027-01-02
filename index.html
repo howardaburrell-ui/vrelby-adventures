@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vrelby PA Day: three ready plans for a day off school</title>
-<meta name="description" content="For Toronto parents of children 3 to 12. Pick a PA day, a holiday or a March Break day and get three plans that are ready to go.">
+<title>Vrelby Days Off: ready plans for PA days, March Break and summer</title>
+<meta name="description" content="For Toronto parents of children 3 to 12. Pick a PA day, a March Break or summer week, or a rainy weekend, and get plans that are ready to go.">
 <meta name="theme-color" content="#162436">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23162436'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' font-weight='600' text-anchor='middle' fill='%23C87D4B'%3EV%3C/text%3E%3C/svg%3E">
 <style>
@@ -24,6 +24,8 @@ main{max-width:46rem;margin:0 auto;padding:1.4rem 1rem 3rem}
 .day,.chip,.btn{background:#fff;border:1px solid #B9B2A4;border-radius:.8rem;min-height:2.75rem;padding:.5rem .85rem}
 .day{text-align:left;flex:1 1 8.5rem}.day strong,.day span{display:block}.day span{font-size:.85rem;color:var(--muted)}.day .ok{color:var(--sage);font-weight:600}
 [aria-pressed=true].day,[aria-pressed=true].chip{background:var(--navy);border-color:var(--navy);color:#fff}[aria-pressed=true].day span{color:#E5DFD3}
+.modes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}select{font:inherit;color:inherit;background:#fff;border:1px solid #B9B2A4;border-radius:.8rem;min-height:2.75rem;padding:.5rem .85rem;max-width:100%}
+.wk{list-style:none;margin:.6rem 0 0;padding:0}.wk li{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.4rem;padding:.35rem 0;border-top:1px solid var(--line);align-items:baseline}.wk .lnk{text-align:left;padding:.45rem 0}.week{margin-top:2rem}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.8rem}.lab{min-width:7.5rem;color:var(--muted)}.chip{border-radius:99px}.sq{width:2.75rem;padding:0}.num{min-width:1.6rem;text-align:center}.chip:disabled{opacity:.4;cursor:default}
 .card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1.2rem;margin-top:1rem}.picked{border:2px solid var(--sage)}
 .eyebrow{font-size:.8rem;font-weight:700;color:var(--cog-t);margin-bottom:.3rem}.facts{margin-top:.35rem;color:var(--muted)}
@@ -39,8 +41,8 @@ main{max-width:46rem;margin:0 auto;padding:1.4rem 1rem 3rem}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand" data-no-i18n><span class="mark" aria-hidden="true">V</span><span class="word">Vrelby PA Day<small id="sub">Toronto · ages 3 to 12</small></span></div><div data-vrelby-a11y-slot class="vrelby-a11y-slot"></div></header>
-<main id="app" data-no-i18n><noscript>PA Day needs JavaScript to show plans. / PA Day a besoin de JavaScript.</noscript></main>
+<header class="top"><div class="brand" data-no-i18n><span class="mark" aria-hidden="true">V</span><span class="word">Vrelby Days Off<small id="sub">Toronto · ages 3 to 12</small></span></div><div data-vrelby-a11y-slot class="vrelby-a11y-slot"></div></header>
+<main id="app" data-no-i18n><noscript>Days Off needs JavaScript to show plans. / Days Off a besoin de JavaScript.</noscript></main>
 <div id="toast" role="status" aria-live="polite" data-no-i18n></div>
 <script src="places.js"></script>
 <script src="lang.js"></script>
